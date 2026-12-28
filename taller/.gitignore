@@ -1,0 +1,8 @@
+salida/
+*/sc*.mp4
+*.wav
+*.m4a
+*.jpg
+*/l.txt
+__pycache__/
+*/meta.json
