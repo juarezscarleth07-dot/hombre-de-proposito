@@ -129,7 +129,7 @@ def guy(c,x,y,t,k=1,L=(-150,-40),R=(150,-40),legs='stand',lean=0,shirt=TEAL,pant
             if 'R' not in front:arm(1,R,bR)
             c.new_path();c.move_to(-72,-215);c.curve_to(-112,-205,-112,-60,-98,12);c.line_to(98,12);c.curve_to(112,-60,112,-205,72,-215);c.close_path();fs(c,shirt)
             if tie:poly(c,[(-17,-205),(17,-205),(12,-180),(26,-75),(0,-45),(-26,-75),(-12,-180)],YEL,8)
-            head(c,0,-318+hy,t,r=hr,**h)
+            head(c,0,-318+hy,t,r=hr,skin=skin,**h)
             if 'L' in front:arm(-1,L,bL)
             if 'R' in front:arm(1,R,bR)
 def bubble(c,x,y,w,h,tail,s,k=1,size=70,f=WHITE,col=INK,r=0):
