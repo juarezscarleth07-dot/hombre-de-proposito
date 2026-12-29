@@ -21,7 +21,7 @@ Video vertical 1080x1920, 30 fps, de 60 a 90 s: caricatura colorida de contorno 
 
 ## Reglas de dibujo
 - Zona segura: y de 130 a 1480. Subtitulos en y=1600 (no poner nada importante debajo de 1500). Suelo `G=1390`.
-- `guy(c,x,y,t,k,L=mano,R=mano,legs='stand|walk|sit|none',eyes='open|half|closed|happy|angry|wide',mouth='talk|frown|smile|grin|o|whistle|wavy|tape|line',look=(dx,dy),shirt,pants,skin,hair,style='tuft|long|flat|cap|curly|none',glasses,beard,must,sweat,tie,...)`; (x,y) son los pies; mide unos 650*k de alto; las manos son relativas a la cadera.
+- `guy(c,x,y,t,k,L=mano,R=mano,legs='stand|walk|sit|none',eyes='open|half|closed|happy|angry|wide',mouth='talk|frown|smile|grin|o|whistle|wavy|tape|line',look=(dx,dy),shirt,pants,skin,hair,style='tuft|long|melena|flat|cap|curly|none' (melena = pelo largo a los lados; mejor que long),glasses,beard,must,sweat,tie,...)`; (x,y) son los pies; mide unos 650*k de alto; las manos son relativas a la cadera.
 - Los rotulos (`label`) no deben tapar cabezas ni otros rotulos; textos dentro de bocadillos y carteles con `maxw`.
 - Se dibuja en orden: lo ultimo queda encima. No poner `with ...:instruccion` y otra linea indentada debajo.
 - `el()` con radio 0 no dibuja; las escalas deben ser > 0.
