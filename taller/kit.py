@@ -51,11 +51,12 @@ def limb(c,a,d,bend,w,col,n=(0,0)):
 def head(c,x,y,t,eyes='half',mouth='frown',look=(0,0),k=1,r=0,skin=SKIN,hair=hx('5A3420'),style='tuft',brow=None,sweat=False,seed=0,glasses=False,beard=False,blush=False,must=False):
     with at(c,x,y,k,r):
         if style=='long': rr(c,-140,-130,280,330,120,hair)
+        if style=='melena':[rr(c,e*102-44,-90,88,275,40,hair) for e in(-1,1)]
         el(c,-122,12,28,34,skin);el(c,122,12,28,34,skin)
         c.new_path();c.move_to(-122,-20);c.curve_to(-125,-175,125,-175,122,-20);c.curve_to(128,90,85,135,0,135);c.curve_to(-85,135,-128,90,-122,-20);c.close_path();fs(c,skin)
         if style=='tuft':
             c.new_path();c.move_to(-122,-30);c.curve_to(-140,-150,-70,-178,-10,-165);c.curve_to(-20,-215,40,-240,70,-205);c.curve_to(45,-205,45,-185,55,-160);c.curve_to(120,-140,130,-80,121,-30);c.curve_to(100,-60,95,-90,80,-100);c.curve_to(20,-75,-60,-80,-85,-100);c.curve_to(-100,-80,-105,-55,-122,-30);c.close_path();fs(c,hair)
-        elif style=='long':
+        elif style in('long','melena'):
             c.new_path();c.move_to(-126,0);c.curve_to(-140,-190,140,-190,126,0);c.curve_to(110,-60,60,-95,-20,-100);c.curve_to(-70,-90,-110,-50,-126,0);c.close_path();fs(c,hair)
         elif style=='curly':
             B=[(-105,-85,42),(-75,-135,46),(-20,-160,50),(42,-155,48),(92,-118,44),(114,-70,34)]
