@@ -18,6 +18,8 @@ Modelo completo: `cortos/20270101_1730_preocupacion` (para volver a montarlo, co
 - Probar otros momentos de un plano: `QS=.01,.3,.6,.95 node r.mjs cNNNN s 0,1`. Con 2 nucleos el render de 75 s tarda unos 9 min; lanzarlo en segundo plano.
 - Encuadre: cabezas a unos 8-9 de distancia con fov 40-42; mas cerca se cortan. Lo que va al 69 % de la altura lo tapa el subtitulo.
 
+Aplicar siempre el apartado "Estructura que engancha" de `GUIA.md`.
+
 ## Historias nuevas aprobadas por el usuario (1-1-2027)
 Cuando acabe "El niño sin luz", hacerlas en este orden, una por turno, y marcar aqui cada una como HECHA con su fecha. Son historias completas de un solo video, sin consejos. Al acabar la lista, inventar otras.
 1. La ultima llamada: un chico hereda el telefono viejo de su abuela. No esta conectado a nada, pero suena cada noche a las 3:33. Cuando contesta, oye su propia voz, ya de mayor: "No abras la puerta". Y en ese momento, llaman a la puerta. (Falta inventar el giro y un final que lo explique.)

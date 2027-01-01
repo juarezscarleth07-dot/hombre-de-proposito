@@ -20,6 +20,17 @@ Plan (se pueden mejorar los detalles, no el rumbo):
 Cada capitulo: gancho de una frase muy corta en los 3 primeros segundos (en plena tension, sin "en el capitulo anterior"; basta una frase que situe a quien llega nuevo), una revelacion, un susto y un final con intriga. Del 2 al 9 la ultima frase es del tipo "¿Quieres la parte tres?" con rotulo PARTE N.
 Apto para todos: sin sangre, armas reales ni muertes explicitas; sin autolesiones; el acoso nunca se presenta como algo gracioso o bueno.
 
+## Estructura que engancha (obligatoria en capitulos y en historias sueltas; pedida por el usuario el 1-1-2027)
+Sale de como se montan hoy los microdramas verticales y las historias cortas que mas retienen. Se copia la ESTRUCTURA y el ritmo, nunca la trama, frases, personajes, planos ni musica de otro video.
+1. **0-3 s, golpe:** empezar con el problema YA en marcha: una cara que reacciona, una frase que descoloca o algo que se esta revelando. Escribir 5 ganchos y elegir el que mas obligue a seguir. Nada de presentar ni situar antes.
+2. **3-10 s, pregunta:** quien es, que quiere y que puede perder, dicho con acciones. Dejar UNA sola pregunta abierta, clara, que se entienda sin haber visto nada antes.
+3. **10-30 s, sube:** cada plano empeora la situacion o da una pista nueva. Enlazar con "pero" o "por eso", nunca con "y luego". Si se quita un plano y no pasa nada, sobra.
+4. **Antes de la mitad (30-40 s), UN giro:** uno solo y fuerte, que cambie lo que se creia. Despues, un segundo de silencio para que cale.
+5. **Ultimo tercio:** lo mas intenso. Primeros planos, frases mas cortas, menos musica justo antes del golpe.
+6. **Final:** en la serie (2 a 9), resolver una cosa y abrir otra mas grande en la ultima frase, cortando en lo mas alto. En el 10 y en las historias sueltas, final cerrado que de un vuelco a la primera escena y de ganas de volver a verla (la ultima imagen puede enlazar con la primera).
+Oficio: primeros y medios planos, porque en el movil los planos lejanos pierden la emocion; gestos claros; algo cambia en la imagen cada 1,5 a 3 s; subtitulo siempre; frases de menos de 12 palabras; se entiende sin sonido; una emocion humana reconocible (miedo a perder a alguien, injusticia, culpa, esperanza) por encima de los efectos.
+Revision antes del render final, con respuesta honesta: ¿me quedaria a los 3 s?, ¿hay un momento en que nada cambia durante 4 s?, ¿se entiende sin ver los otros?, ¿el giro se adivina?, ¿la ultima frase da ganas de mas? Si una falla, reescribir el guion antes de seguir.
+
 ## Pasos
 1. `bash preparar.sh`
 2. Leer `registro.md` (que capitulo toca y que se conto), los `guion.txt` de TODOS los capitulos hechos, y `motor.js`, `fin.js`, `cap01/escenas.js` y `cap01/sonido.py` enteros.
