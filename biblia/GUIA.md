@@ -1,7 +1,9 @@
 # Guia: un video diario de historia de la Biblia para YouTube
 
 Video HORIZONTAL 1920x1080, 30 fps, de 6:00 a 7:00 minutos, con miniatura 1280x720. Caricatura de contorno grueso con luz de cine,
-personajes de la epoca, una escena distinta para cada idea, voz masculina misteriosa y clara, subtitulos, ambiente, efectos y un colchon suave propio.
+personajes de la epoca, una escena distinta para cada idea, voz masculina misteriosa y clara, subtitulos, ambiente y efectos, SIN musica.
+**SIN MUSICA DE FONDO (el usuario lo pidio el 1-1-2027: con musica no se oia bien la voz).** Solo voz, ambientes flojos y efectos sueltos. Nada de melodias, acordes, coros, pulsos ritmicos ni cuerdas, tampoco a volumen bajo. Esto manda sobre cualquier otra linea.
+
 Modelo de calidad: la carpeta `daniel/` (guion.txt, escenas.py, sonido.txt). Leerla entera antes de empezar.
 
 ## Pasos (dentro de la carpeta `biblia/`)
@@ -19,7 +21,7 @@ Modelo de calidad: la carpeta `daniel/` (guion.txt, escenas.py, sonido.txt). Lee
    CAMBIAR el dibujo cuando cambia la frase. Leer entera `lib.py`: fondos (sky, desert, city, palace, room, cave, seaside, hills, ground), luz (glow, beam, spot, dark, halo), `per(...)`, crowd, angel, lion, sheep, dove, camel, fish, y objetos.
    Si falta algo (barca, horno, honda, arbol, estrella...) dibujarlo y anadirlo a `lib.py`. Protagonista con aspecto propio y siempre igual (definir una funcion como `dan`). No copiar escenas de videos anteriores.
    No representar el rostro de Dios Padre: usar luz. Jesus: tunica clara, cabello largo castano, barba corta, siempre con respeto. Nada de personajes conocidos, marcas ni imitar cuadros o peliculas.
-7. `X/sonido.txt`: A = ambientes por escena, E = efectos, CALLA = escenas casi en silencio. Lista de sonidos en `sonido.py`.
+7. `X/sonido.txt`: A = ambientes por escena, E = efectos, (CALLA ya no hace falta: no hay musica; no usar 'coro'). Lista de sonidos en `sonido.py`.
 8. `python3 render.py X s` crea `X/hoja1.jpg`... (30 imagenes cada una). MIRARLAS TODAS con Read y corregir: caras tapadas por rotulos o manos, cosas flotando, texto cortado, escenas vacias. `python3 render.py X s 5 12` prueba solo esas escenas.
 9. `python3 render.py X mini` y mirar `X/miniatura.jpg`: 2 a 4 palabras muy grandes que den curiosidad sin mentir, caras grandes, sin tapar caras; la esquina inferior derecha libre (ahi va la duracion).
 10. `bash hacer.sh X nombre_del_video` (unos 9 minutos: ejecutarlo en segundo plano con aviso, o con tiempo maximo de 10 minutos) y mirar `X/fin.jpg`. Escuchar con `python3 asr.py X X/mezcla.wav`.
