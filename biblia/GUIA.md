@@ -27,6 +27,9 @@ Modelo de calidad: la carpeta `daniel/` (guion.txt, escenas.py, sonido.txt). Lee
 11. `bash publicar.sh salida/nombre.mp4 salida/nombre.jpg` imprime las dos URL.
 
 ## Reglas de dibujo
+- `lib.py` tiene tambien (de Jonas): waves, sea_back, sea_front, bolt, ship, splash, under, bubbles, weed, bigfish, belly, hold, jar, crate, sack, nineveh, gourd, worm, spear, wind, mapa. Para personas flotando: lib.SOMBRA=False.
+- Enfado: eyes='open' con brow=2 y mouth='sad' o 'yell' ('grin' parece sonrisa). El texto '...' sale mal: dibujar tres circulos.
+- hacer.sh puede pasar de 10 minutos si hay que recomprimir (videos de mas de 94 MB): ejecutarlo con nohup en segundo plano.
 - Subtitulos en y=1000: nada importante debajo de 930. Suelo G=860. Rotulos arriba (y 110-250), sin tapar cabezas.
 - `per` mide unos 430*k; (x,y) = pies; L y R = manos relativas a los hombros; con `pose='kneel'` y f=1 las manos juntas para orar: L=(75,20),R=(92,16),al=-1.1,ar=-1.1. Brazos arriba: manos con y de -190.
 - Cada elemento de `cam`: (zoom inicial, zoom final, dx, dy).

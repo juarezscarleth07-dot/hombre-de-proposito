@@ -6,6 +6,7 @@ K=(.09,.06,.10)
 def hx(s): s=s.lstrip('#'); return tuple(int(s[i:i+2],16)/255 for i in (0,2,4))
 WHT=(1,1,1); GOLD=hx('F2B632'); RED=hx('B8322C'); SK=hx('D9986B'); SK2=hx('B9764A'); SK3=hx('8A5432'); BEIGE=hx('E6D3A8'); BROWN=hx('7A4E2D'); STONE=hx('8C8391')
 c=None
+SOMBRA=True  # poner lib.SOMBRA=False para personas flotando (agua, vuelo)
 clamp=lambda x,a=0,b=1:max(a,min(b,x))
 def ease(x): x=clamp(x); return x*x*(3-2*x)
 def out(x): x=clamp(x); return 1-(1-x)**3
@@ -40,7 +41,7 @@ def text(s,x,y,size,f=WHT,ol=10,r=0,sc=1,st=K,maxw=None):
     c.select_font_face('Lilita One'); c.set_font_size(size); e=c.text_extents(s)
     if maxw and e.width>maxw: size*=maxw/e.width; c.set_font_size(size); e=c.text_extents(s)
     c.move_to(-e.width/2-e.x_bearing,size*.35); c.text_path(s)
-    if ol: c.set_line_join(1); c.set_source_rgb(*st); c.set_line_width(ol*2); c.stroke_preserve()
+    if ol: c.set_line_join(1); c.set_source_rgba(*st); c.set_line_width(ol*2); c.stroke_preserve()
     c.set_source_rgba(*f); c.fill(); c.new_path()
 # ---------- LUZ
 def grad(stops,y0=0,y1=H):
@@ -192,7 +193,7 @@ def per(x,y,k=1,f=1,t=0,pose='stand',robe=hx('4E7FB5'),sash=GOLD,stripe=None,cap
     if pose=='kneel': sh=-172
     if pose=='sit': sh=-214
     sh-=bob; lean={'run':f*20,'walk':f*6}.get(pose,0)
-    ell(0,6,105 if pose!='kneel' else 130,15,(0,0,0,.25),0)
+    if SOMBRA: ell(0,6,105 if pose!='kneel' else 130,15,(0,0,0,.25),0)
     if cape: blob([(lean-50,sh+4),(lean+50,sh+4),(78-f*30,-30),(-78-f*30,-30)],cape)
     if pose in('stand','walk','run'):
       a=(0,0) if pose=='stand' else (sin(ph),sin(ph+pi)); st=26 if pose=='walk' else 52
@@ -316,3 +317,121 @@ def cross(x,y,s):
   if s>0: 
     with T(x,y,s,r=.0): line([(-70,-70),(70,70)],52); line([(70,-70),(-70,70)],52); line([(-70,-70),(70,70)],30,hx('E0423A')); line([(70,-70),(-70,70)],30,hx('E0423A'))
 def label(s,x,y,size,q,f=WHT,r=0): text(s,x,y,size,f,12,r,back(q))
+
+# ---------- MAR, BARCO, PEZ (Jonas)
+def waves(t,y,amp=20,col=hx('1F5F88'),sp=1.,ph=0,foam=True,wl=1.):
+  "franja de olas desde y hasta abajo"
+  P=[(x,y+amp*(.6*sin(x/(150*wl)+t*1.7*sp+ph)+.4*sin(x/(83*wl)-t*1.1*sp+ph*2))) for x in range(-160,W+221,40)]
+  path(P); c.line_to(W+220,H+200); c.line_to(-160,H+200); c.close_path(); fs(col,6)
+  if foam: line([(a,b+13) for a,b in P],6,(1,1,1,.5))
+def sea_back(m='tormenta',t=0,amp=40,y=610):
+  sky(m,t); q=m in('noche','tormenta'); waves(t,y,amp*.5,hx('2A3F5E') if q else hx('3E9CC0'),.8,1,False,.8); waves(t,y+70,amp*.8,hx('22385A') if q else hx('2F86AE'),.9,2.4)
+def sea_front(m='tormenta',t=0,amp=40,y=800):
+  q=m in('noche','tormenta'); waves(t,y,amp,hx('1B3050') if q else hx('25759C'),1.,.4); waves(t,y+105,amp*1.1,hx('14263F') if q else hx('1B5F85'),1.2,3.1)
+def bolt(x,y0=-20,y1=480,a=1.,seed=1):
+  R=random.Random(seed); P=[(x+(R.uniform(-60,60) if i else 0),y0+(y1-y0)*i/6) for i in range(7)]; glow(x,y1*.5,600,(.8,.85,1),.5*a); line(P,20,(1,1,1,.35*a)); c.new_path(); c.move_to(*P[0]); [c.line_to(*p) for p in P[1:]]; fs(None,8,(1,1,.92,a))
+def ship(x,y,k=1,t=0,roll=.04,sail='full',crew=None,oars=0,cut=None,f=1,bob=10):
+  """barco antiguo, ~1150*k de ancho; (x,y)=linea de flotacion. sail full|torn|None. crew()=dibuja gente detras de la borda (cubierta en y=-95).
+  oars=n remos en movimiento; cut()=dibuja el interior visible dentro del casco (ventana de x -230..230, y -70..90)"""
+  with T(x,y+bob*sin(t*1.5),k*f,k,roll*sin(t*1.25)):
+    line([(0,-60),(0,-640)],30); line([(0,-60),(0,-640)],16,BROWN)
+    for s in(-1,1): line([(0,-625),(s*470,-130)],5,hx('5A4632'))
+    if sail=='full': b=14*sin(t*2); line([(-270,-590),(270,-590)],24); line([(-270,-590),(270,-590)],12,BROWN); blob([(-255,-580),(0,-572),(255,-580),(290+b,-400),(250,-235),(0,-215+b),(-250,-235),(-250+b,-400)],hx('F1E3C2')); [line([(q,-570),(q*1.1+b*.6,-400),(q,-236)],12,hx('C4573A')) for q in(-150,0,150)]
+    if sail=='torn': line([(-270,-590),(270,-560)],24); line([(-270,-590),(270,-560)],12,BROWN); [blob([(a,-582),(a+110,-574),(a+130+30*sin(t*9+a),-470),(a+70+50*sin(t*8+a),-400-q),(a+30+30*sin(t*10+a),-480)],hx('D8CBB0'),6) for a,q in((-250,0),(-110,60),(40,10),(140,50))]
+    if sail=='roll': line([(-270,-590),(270,-590)],46); line([(-270,-590),(270,-590)],32,hx('F1E3C2')); [line([(q,-608),(q,-572)],6,BROWN) for q in(-180,-60,60,180)]
+    if crew: crew()
+    path([(-600,-235),(-545,-120),(-300,-92),(0,-85),(300,-92),(520,-125),(610,-290)]); c.curve_to(600,-60,500,110,300,120); c.line_to(-330,120); c.curve_to(-500,110,-570,-40,-600,-235); c.close_path(); fs(hx('8C5A34'),8)
+    for j in range(3): line([(-555+j*26,-70+j*54),(0,-40+j*50),(555-j*36,-78+j*56)],5,hx('5E3A20'))
+    line([(-595,-225),(-545,-118),(-300,-90),(0,-83),(300,-90),(520,-123),(606,-280)],20); line([(-595,-225),(-545,-118),(-300,-90),(0,-83),(300,-90),(520,-123),(606,-280)],10,hx('C98A4A'))
+    ell(470,-62,26,20,WHT,6); ell(476,-60,10,12,K,0)
+    for i in range(oars):
+      q=-330+i*660/max(1,oars-1); a=.55*sin(t*3.2); line([(q,-62),(q-150*sin(a)-30,215-34*cos(t*3.2))],20); line([(q,-62),(q-150*sin(a)-30,215-34*cos(t*3.2))],10,hx('C79A63'))
+    if cut: c.save(); rr(-240,-72,480,172,50,hx('2A1A14'),0); rr(-240,-72,480,172,50,None,0); c.new_path(); c.arc(0,0,1,0,.01); c.new_path(); c.rectangle(-240,-72,480,172); c.clip(); cut(); c.restore(); rr(-240,-72,480,172,50,None,12)
+def splash(x,y,t,k=1):
+  "salpicadura: t desde el golpe"
+  if not .09<t<1.4: return
+  for i in range(15): a=-pi/2+(i-7)*.17; v=(420+90*(i%3))*k; X=x+v*cos(a)*t*1.3; Y=y+v*sin(a)*t*1.5+620*k*t*t; ell(X,Y,(18-(i%4)*3)*k*(1.3-t*.7),(24-(i%4)*3)*k*(1.3-t*.7),hx('BFE3F2'),4)
+  ell(x,y,(60+230*t)*k,(14+34*t)*k,None,7,0,(1,1,1,.8*(1-t/1.4)))
+def under(t=0,deep=0.,rays=True):
+  "bajo el agua. deep 0 (claro) a 1 (abismo)"
+  a=(hx('2C8DB0'),hx('0F4468'),hx('071C38')); b=(hx('0E2A4C'),hx('081730'),hx('030814')); grad([(i*.5,mix(a[i],b[i],deep)) for i in range(3)])
+  if rays: [beam(300+i*330+40*sin(t*.5+i),-20,120,900,360,(.6,.9,1),.24*(1-deep*.75),-120) for i in range(5)]
+def bubbles(t,x0=0,x1=W,n=24,seed=3,y0=-40,y1=H,a=.7):
+  R=random.Random(seed)
+  for i in range(n): r=R.uniform(5,18); x=R.uniform(x0,x1)+14*sin(t*2+i); y=y1-(R.uniform(0,y1-y0)+t*R.uniform(90,210))%(y1-y0); ell(x,y,r,r,(.8,.95,1,.18*a),4,0,(.85,.97,1,a)); ell(x-r*.3,y-r*.35,r*.22,r*.22,(1,1,1,a),0)
+def weed(x,y,h,t=0,col=hx('2F7A4E'),n=6,w=20):
+  P=[(x+26*sin(t*1.3+i*.8+x)*(i/n),y-h*i/n) for i in range(n+1)]; line(P,w+12); line(P,w,col)
+  for i in range(1,n): s=1 if i%2 else -1; X,Y=P[i]; blob([(X,Y+6),(X+s*34,Y-26),(X+s*62,Y-20),(X+s*36,Y+6)],col,5)
+def bigfish(x,y,k=1,f=1,t=0,open_=0.,col=hx('3C5F86'),eye=True,glowin=0.,inside=None):
+  "gran pez (no ballena), ~1250*k de largo; mira a la derecha con f=1. open_=boca 0..1; inside()=dibujo visto en el vientre"
+  B=mix(col,WHT,.55)
+  with T(x,y,k*f,k,.02*sin(t*1.2)):
+    w=30*sin(t*2.4)
+    blob([(-470,0),(-640,-190+w),(-720,-210+w),(-650,-10+w*.5),(-720,200+w),(-630,170+w)],dk(col,.82),9); blob([(-180,-205),(-60,-330),(150,-300),(210,-205)],dk(col,.82),9); [line([(-110+i*75,-215),(-50+i*65,-285)],5,dk(col,.6)) for i in range(4)]
+    o=open_; blob([(-520,10),(-330,-150),(-20,-240),(300,-205),(520,-110-70*o),(585,-30-90*o),(470,20),(500,70+80*o),(430,140+70*o),(150,215),(-180,190),(-400,90)],col,10)
+    blob([(440,95+70*o),(300,165),(60,205),(-180,182),(-380,88),(-120,110),(180,110)],B,0)
+    if o>.05: blob([(585,-30-90*o),(330,-8),(250,18),(330,40),(500,70+80*o),(520,30)],hx('2A0F18'),8); [poly([(540-i*52-10,-28-78*o+i*17*o+i*2),(540-i*52+14,-32-78*o+i*18*o+i*2),(540-i*52,0-76*o+i*18*o)],WHT,4) for i in range(4)]
+    else: line([(585,-28),(480,22),(350,38)],11)
+    for i in range(4): line([(-300+i*120,-60+20*(i%2)),(-270+i*120,-35+20*(i%2)),(-240+i*120,-60+20*(i%2))],6,dk(col,.72)); line([(-240+i*120,20),(-210+i*120,45),(-180+i*120,20)],6,dk(col,.72))
+    line([(215,-120),(180,-10),(215,100)],9,dk(col,.6))
+    if glowin or inside: ell(-60,20,190,125,hx('5A2430'),8); glow(-60,20,300,(1,.75,.4),glowin)
+    if inside: inside()
+    if not (glowin or inside): blob([(90,70),(-30,210+w*.6),(-90,230+w*.6),(-40,90)],dk(col,.8),8)
+    if eye: ell(360,-95-30*o,42,44,WHT,8); ell(372,-92-30*o,20,23,K,0); ell(379,-101-30*o,7,7,WHT,0); line([(312,-142-30*o),(360,-152-30*o),(410,-134-30*o)],10)
+def belly(t=0,light=.25):
+  "dentro del pez"
+  grad([(0,hx('2A0F1E')),(.55,hx('5A2434')),(1,hx('1E0A16'))]); s=1+.012*sin(t*1.6)
+  for i in range(6): r=(1150-i*165)*s; ell(960,500,r,r*.62,mix(hx('3A1626'),hx('7A3444'),i/6),16,0,hx('1E0A16')); ell(960,500,r-18,r*.62-16,None,7,0,(1,.6,.6,.12))
+  path([(-60,880),(300,845+6*sin(t*1.6)),(960,865),(1600,842-6*sin(t*1.6)),(1990,880)]); c.line_to(1990,1200); c.line_to(-60,1200); c.close_path(); fs(hx('3A1828'),8)
+  for i in range(7): ell(120+i*290,930+20*(i%2),90,15,(.5,.75,.85,.35),4)
+  if light: glow(960,420,760,(.55,.8,1),light)
+def hold(t=0,sway=.05):
+  "bodega del barco, de madera, con lampara que se mueve"
+  col=hx('5E3B24'); c.set_source_rgb(*col); c.paint(); [line([(-60,q*110),(W/2,q*110+26),(W+60,q*110)],7,dk(col,.7)) for q in range(9)]
+  for x in(150,560,1360,1770): blob([(x-30,-40),(x+30,-40),(x+44*(1 if x<960 else -1)+26,430),(x+30,G),(x-30,G),(x+44*(1 if x<960 else -1)-30,430)],hx('7A4E2D'),8)
+  c.new_path(); c.rectangle(-60,G-40,W+120,400); fs(hx('4A2E1C'),8); [line([(-60,G+20+i*62),(W+60,G+20+i*62)],6,hx('36200F')) for i in range(4)]
+  a=.35*sin(t*1.5)*sway/.05
+  with T(960,-20,1,r=a): line([(0,0),(0,200)],8); rr(-34,200,68,84,16,hx('C98A3A'),7); ell(0,244,16,24,hx('FFE08A'),0)
+  glow(960-244*sin(a),-20+244*cos(a),760,(1,.65,.28),.6)
+def jar(x,y,k=1,col=hx('B9683E'),r=0):
+  with T(x,y,k,r=r): blob([(-30,0),(-62,-80),(-48,-150),(-22,-170),(-26,-200),(26,-200),(22,-170),(48,-150),(62,-80),(30,0)],col); line([(-54,-110),(0,-98),(54,-110)],8,hx('F0DDB0')); [line([(s*24,-185),(s*66,-175),(s*52,-135)],8) for s in(-1,1)]
+def crate(x,y,s=130,r=0):
+  with T(x,y,1,r=r): rr(-s/2,-s,s,s,6,hx('B98550'),8); [line([(-s/2+6,-s*q),(s/2-6,-s*q)],5,hx('7A4E2D')) for q in(.33,.66)]; line([(-s/2+8,-8),(s/2-8,-s+8)],12,hx('8F6238'))
+def sack(x,y,k=1,col=hx('CDB083'),r=0):
+  with T(x,y,k,r=r): blob([(-80,0),(-92,-60),(-44,-112),(-18,-122),(-34,-158),(34,-158),(18,-122),(44,-112),(92,-60),(80,0)],col); line([(-22,-122),(22,-122)],12,BROWN)
+def nineveh(y=G-40,s=1.,t=0,col=hx('C99B62'),gate=True,lights=False):
+  "ciudad amurallada asiria, con puerta grande de arco y franja azul; y=base de la muralla"
+  with T(960,y,s):
+    R=random.Random(11); B=hx('2F6E9E')
+    for i in range(15): x=-980+i*140; h=R.uniform(330,520); tower(x,0,R.uniform(100,150),h,mix(col,WHT,R.uniform(.08,.3)),R.random()>.4,2); (glow(x,-h+75,70,(1,.75,.35),.6) if lights else None)
+    for i,(w,h) in enumerate(((560,120),(420,110),(280,100))): rr(-w/2+330,-420-sum((0,120,230)[i:i+1]),w,h+10,4,mix(col,WHT,.12+.08*i)); [rr(-w/2+330+22+j*56,-395-(0,120,230)[i],22,50,3,dk(col,.6),0) for j in range(int((w-30)/56))]
+    rr(-1250,-270,2500,300,0,col,8); c.set_source_rgba(*dk(col,.86),1); c.set_line_width(4)
+    for j in range(1,5): c.move_to(-1250,-270+j*58); c.line_to(1250,-270+j*58)
+    c.stroke(); rr(-1250,-236,2500,34,0,B,5); [ell(-1220+i*62,-219,9,9,GOLD,0) for i in range(40)]; [rr(-1250+i*80,-304,48,40,3,col,6) for i in range(32)]
+    for x in(-760,760,-250,250): rr(x-75,-370,150,400,4,mix(col,WHT,.1),8); [rr(x-84+i*48,-402,30,38,3,mix(col,WHT,.1),6) for i in range(4)]; rr(x-75,-300,150,30,0,B,5)
+    if gate: rr(-170,-330,340,360,4,mix(col,WHT,.16),8); c.new_path(); c.arc(0,-165,110,pi,2*pi); c.line_to(110,30); c.line_to(-110,30); c.close_path(); fs(hx('2A1C22'),9); c.new_path(); c.arc(0,-165,138,pi,2*pi); fs(None,16,B)
+def gourd(x,y,k=1,grow=1.,t=0,dry=0.):
+  "planta que da sombra (crece con grow 0..1, se seca con dry 0..1); arco hacia la derecha"
+  if grow<=.02: return
+  g1=mix(hx('5C9A3E'),hx('A98A4A'),dry); g2=mix(hx('3F7A34'),hx('86683A'),dry)
+  S=[(0,0),(-26,-120),(-10,-260),(50,-380),(170,-450),(310,-455)]; Lg=min(4.999,5*grow); n=int(Lg); u=Lg-n; P=S[:n+1]+[(S[n][0]+(S[n+1][0]-S[n][0])*u,S[n][1]+(S[n+1][1]-S[n][1])*u)]
+  with T(x,y,k):
+    line(P,34); line(P,20,g2)
+    for i,(a,b,r,s) in enumerate(((-20,-130,58,-1),(-14,-210,70,1),(0,-300,86,-1),(60,-395,98,1),(150,-465,112,-1),(250,-470,112,1),(340,-440,104,1),(200,-410,90,1),(300,-400,86,-1))):
+      q=back((Lg-(1,1.5,2.1,2.9,3.6,4.1,4.5,3.8,4.55)[i])*2.3)*(1-.28*dry); dy=dry*(40+12*(i%3)); R_=r*q
+      if R_<=2: continue
+      with T(a,b+dy,1,r=s*.15+.05*sin(t*1.6+i)+dry*s*.7): blob([(R_*(1 if j%2==0 else .68)*cos(j*pi/7-pi/2),R_*(.86 if j%2==0 else .6)*(1-.35*dry)*sin(j*pi/7-pi/2)) for j in range(14)],g1 if i%2 else mix(g1,g2,.5),6); [line([(0,0),(R_*.66*cos(j*pi/3.5-pi/2),R_*.56*(1-.35*dry)*sin(j*pi/3.5-pi/2))],4,g2) for j in range(7)]
+def worm(x,y,k=1,t=0,f=1):
+  with T(x,y,k*f,k):
+    for i in range(6,-1,-1): ell(-i*34,-10-12*abs(sin(t*4+i*.7)),27,25,hx('D9B24A') if i%2 else hx('C4963A'),6)
+    ell(10,-18-12*abs(sin(t*4)),30,29,hx('E6C564'),6); ell(18,-26-12*abs(sin(t*4)),6,8,K,0); line([(14,-4-12*abs(sin(t*4))),(30,-8-12*abs(sin(t*4)))],5)
+def spear(x=0,h=330): line([(x,120),(x,120-h)],16); line([(x,120),(x,120-h)],7,BROWN); poly([(x-16,130-h),(x,66-h),(x+16,130-h)],hx('C9CED6'))
+def wind(t,n=12,y0=150,y1=850,a=.6,v=900,col=(1,1,1)):
+  R=random.Random(6)
+  for i in range(n): x=W+300-(R.uniform(0,W+700)+t*v*R.uniform(.7,1.3))%(W+900); y=R.uniform(y0,y1); l=R.uniform(160,340); line([(x,y),(x+l*.5,y-12),(x+l,y+6)],6,(*col,a*R.uniform(.4,1)))
+def mapa(t=0):
+  "mapa de pergamino del Mediterraneo. Jope (1290,640), Ninive (1560,440), Tarsis (430,560)"
+  c.set_source_rgb(*hx('6A4A30')); c.paint(); rr(110,60,1700,850,20,hx('EBD5A2'),10); c.save(); c.new_path(); c.rectangle(116,66,1688,838); c.clip()
+  blob([(60,700),(60,520),(330,590),(520,600),(600,500),(700,400),(800,360),(900,420),(1000,500),(1090,420),(1160,470),(1290,480),(1320,560),(1300,690),(1180,740),(1000,720),(860,770),(740,690),(560,670),(380,650),(240,680)],hx('7DB9CF'),8)
+  blob([(800,345),(850,380),(930,480),(975,525),(945,545),(900,490),(820,410)],hx('EBD5A2'),6); ell(890,580,40,20,hx('EBD5A2'),6); ell(725,500,18,34,hx('EBD5A2'),5); ell(1130,545,34,11,hx('EBD5A2'),5); ell(1240,540,32,13,hx('EBD5A2'),5)
+  [line([(a,b),(a+26,b-10),(a+52,b)],5,(1,1,1,.7)) for a,b in((640,600),(1040,620),(1160,660),(820,640),(440,620))]; [poly([(a-34,b),(a,b-50),(a+34,b)],hx('C9A66B'),6) for a,b in((1420,330),(1480,350),(700,300),(560,420),(1120,350))]; line([(1500,300),(1540,420),(1600,560),(1700,680)],10,hx('7DB9CF')); c.restore()
