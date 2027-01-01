@@ -65,7 +65,6 @@ def cadena(): x=np.zeros(int(.8*SR)); [x.__setitem__(slice(k,k+3500),x[k:k+3500]
 def ola(): t=tt(2.4); return bp(nz(len(t)),200,3000)*np.sin(np.pi*t/2.4)**2*1.3
 def oveja(): t=tt(.7); f=420+25*np.sin(TAU*11*t); return bp(np.sign(np.sin(TAU*np.cumsum(f)/SR)),400,2200)*np.sin(np.pi*t/.7)*.5
 def trompeta(): x=np.zeros(int(1.6*SR)); [x.__setitem__(slice(int(q*SR),int(q*SR)+int(d*SR)),lpf(np.sign(np.sin(TAU*f*tt(d)))*.45*env(tt(d),d,.03,.1),2400)) for q,f,d in((0,294,.25),(.28,294,.2),(.5,440,.9))]; return x
-coro=lambda: np.zeros(SR)  # acorde cantado: cuenta como musica
 S=lambda e,f=1:M[e-1]['ph'][f-1][1]-M[e-1]['t0']
 A=[];E=[]; exec(open(K+'/sonido.txt').read())
 amb=np.zeros(N); fx=np.zeros(N)
@@ -73,9 +72,18 @@ for a,b,nm,g in A:
   i,j=int(M[a-1]['t0']*SR),min(N,int(M[b-1]['t1']*SR)); x=globals()['a_'+nm](j-i); f=int(min(.8*SR,(j-i)/3)); w=np.ones(j-i); w[:f]=np.linspace(0,1,f); w[-f:]=np.linspace(1,0,f); amb[i:j]+=x*w*g
 for e,q,nm,g in E:
   x=globals()[nm](); i=int((M[e-1]['t0']+max(0,q))*SR); x=x[:max(0,N-i)]; fx[i:i+len(x)]+=x*g
-# SIN MUSICA DE FONDO (lo pidio el usuario el 1-1-2027: tapaba la voz). No volver a ponerla si el no lo pide.
-t=np.arange(N)/SR
+# colchon suave, propio
+P=[(110,164.8,220,261.6),(87.3,130.8,174.6,261.6),(130.8,164.8,196,261.6),(98,146.8,196,246.9)]; t=np.arange(N)/SR; L=9.; pad=np.zeros(N)
+for k in range(int(N/SR/L)+1):
+  i,j=int(k*L*SR),min(N,int((k*L+L+3)*SR)); 
+  if i>=N: break
+  u=np.arange(j-i)/SR; w=np.minimum(1,u/3)*np.clip((L+3-u)/3,0,1)
+  for m,f in enumerate(P[k%4]): pad[i:j]+=(np.sin(TAU*f*u)+.5*np.sin(TAU*f*1.004*u)+.18*np.sin(TAU*2*f*u))*w*(.30,.22,.18,.13)[m]
+pad=lpf(pad,900)
 ir=nz(int(1.3*SR))*np.exp(-tt(1.3)*4.2); ir/=np.sqrt((ir**2).sum()); fx=fx+.22*fftconvolve(fx,ir)[:N]
 e=lpf(np.abs(v),3); duck=1-.5*np.clip(e/.09,0,1); fade=np.minimum(1,np.minimum(t/1.,(N/SR-t)/1.8))
-bed=(amb*.050+fx*.16*duck)*fade; sf.write(K+'/_v.wav',v,SR); sf.write(K+'/_b.wav',bed,SR)
-subprocess.run(f'ffmpeg -v error -y -i {K}/_v.wav -i {K}/_b.wav -filter_complex "[0]highpass=f=65,equalizer=f=150:t=q:w=1:g=2.5,equalizer=f=3600:t=q:w=1:g=2.5,acompressor=threshold=0.12:ratio=2.6:attack=8:release=120:makeup=1.9,aecho=0.9:0.9:38:0.05[v];[1]volume=1.0[b];[v][b]amix=2:normalize=0,loudnorm=I=-15:TP=-2:LRA=9,volume=1.6dB,alimiter=limit=0.8:level=false,aresample=48000,aformat=channel_layouts=stereo" {K}/mezcla.wav',shell=True,check=True); print('mezcla lista')
+sil=np.ones(N)
+for a in globals().get('CALLA',[]): i,j=int(M[a-1]['t0']*SR),int(M[a-1]['t1']*SR); sil[i:j]=.12
+sil=lpf(sil,2) if (sil<1).any() else sil; sil[:SR]=1
+bed=(amb*.050+pad*.055*sil+fx*.16*duck)*fade; sf.write(K+'/_v.wav',v,SR); sf.write(K+'/_b.wav',bed,SR)
+subprocess.run(f'ffmpeg -v error -y -i {K}/_v.wav -i {K}/_b.wav -filter_complex "[0]highpass=f=65,equalizer=f=150:t=q:w=1:g=2.5,equalizer=f=3600:t=q:w=1:g=2.5,acompressor=threshold=0.12:ratio=2.6:attack=8:release=120:makeup=1.9,aecho=0.9:0.9:38:0.05[v];[1]volume=1.0[b];[v][b]amix=2:normalize=0,loudnorm=I=-15:TP=-2:LRA=9,aresample=48000,aformat=channel_layouts=stereo" {K}/mezcla.wav',shell=True,check=True); print('mezcla lista')
