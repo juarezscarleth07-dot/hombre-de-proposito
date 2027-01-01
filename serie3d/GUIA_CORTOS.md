@@ -9,3 +9,11 @@ Las herramientas y el motor son los de `GUIA.md` (leer alli los pasos 1 a 10 y l
 - Entre 62 y 85 segundos, 18 a 22 planos, 140 a 175 palabras, voz igual que la serie.
 - Rotulo de 2 a 5 palabras en el primer plano: `rotulo` en ajustes.json con plano 0 y desde 0, y tam mas pequeño si no cabe a lo ancho.
 - Lo que sirva para otros dias (muebles, objetos, fondos) se guarda en `motor.js` con un nombre claro y una linea de explicacion, sin romper lo que ya usa la serie.
+
+## Piezas ya hechas en `motor.js` (bloque CORTOS DIARIOS) y modelo
+Modelo completo: `cortos/20270101_1730_preocupacion` (para volver a montarlo, copiarlo a una carpeta sin barras, p. ej. `c0101e`).
+- `per({lampara:false,b:0,...})` muñeco sin lampara; `ropa` y `pant` admiten `rayas('#a','#b')`. `compl(g,{barba,bigote,gafas,gorrod,corbata})` añade complementos.
+- `texto3` palabras flotantes, `libreta`, `dormi` + `encama` (dormitorio de noche; `s.lampara(0..1)`), `despacho` (oficina de dia), `bicho` (criatura peluda verde, usada el 1-1-2027: no repetirla como protagonista).
+- Rotulo en el plano 0: sale entero desde el primer fotograma, sin fundido desde negro, y admite `\n` (dos lineas, tam 0.115).
+- Probar otros momentos de un plano: `QS=.01,.3,.6,.95 node r.mjs cNNNN s 0,1`. Con 2 nucleos el render de 75 s tarda unos 9 min; lanzarlo en segundo plano.
+- Encuadre: cabezas a unos 8-9 de distancia con fov 40-42; mas cerca se cortan. Lo que va al 69 % de la altura lo tapa el subtitulo.
