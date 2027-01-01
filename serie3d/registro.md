@@ -1,5 +1,5 @@
 # Capitulos
-Plan pedido por el usuario el 1-1-2027 (manda sobre fechas anteriores): capitulos 2 y 3 esa misma noche; 4 a 8 el 2 de enero; 9 y 10 el 3 de enero (7:00 y 10:00). Despues, las historias de la lista de `GUIA_CORTOS.md`. Si algo se retrasa, siempre el siguiente capitulo en orden.
+Plan pedido por el usuario el 1-1-2027 (manda sobre fechas anteriores): capitulos 2 y 3 esa misma noche; TODOS los que faltan (4 a 10) el sabado 2 de enero, a las 7:00, 10:00, 13:00, 15:00, 17:30, 19:30 y 21:00 (los dos ultimos los hacen tareas aparte). Desde el domingo 3 a las 7:00, 5 historias nuevas al dia, en el orden de la lista de `GUIA_CORTOS.md`. Si algo se retrasa, siempre el siguiente capitulo en orden.
 
 | Cap | Fecha | Titulo | Que se cuenta y como termina | Facebook | TikTok |
 |---|---|---|---|---|---|
