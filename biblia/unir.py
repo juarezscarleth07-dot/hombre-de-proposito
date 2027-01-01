@@ -7,7 +7,7 @@ for a in L:
   f,_,e=a.partition(':'); d=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f])); P.append((f,min(float(e),d) if e else d))
 T=sum(d for _,d in P); kb=min(1500,int(93e6*8/T/1000)-96-12); I=[]; F=''
 for i,(f,d) in enumerate(P):
-  I+=['-t',f'{d:.3f}','-i',f]; F+=f'[{i}:v]scale=1280:720:flags=lanczos,fps=24,setsar=1,format=yuv420p,fade=t=in:d=.3,fade=t=out:st={d-.3:.3f}:d=.3[v{i}];[{i}:a]aresample=44100,aformat=channel_layouts=stereo,afade=t=in:d=.1,afade=t=out:st={d-.3:.3f}:d=.3[a{i}];'
+  I+=['-t',f'{d:.3f}','-i',f]; F+=f'[{i}:v]scale=1280:720:flags=lanczos,fps=24,setsar=1,format=yuv420p,fade=t=in:d=0.3,fade=t=out:st={d-.3:.3f}:d=0.3[v{i}];[{i}:a]aresample=44100,aformat=channel_layouts=stereo,afade=t=in:d=0.1,afade=t=out:st={d-.3:.3f}:d=0.3[a{i}];'
 F+=''.join(f'[v{i}][a{i}]' for i in range(len(P)))+f'concat=n={len(P)}:v=1:a=1[v][a]'
 subprocess.run(['ffmpeg','-v','error','-y',*I,'-filter_complex',F,'-map','[v]','-map','[a]','-c:v','libx264','-preset','medium','-tune','animation','-b:v',f'{kb}k','-maxrate',f'{kb*3}k','-bufsize',f'{kb*8}k','-c:a','aac','-b:a','96k','-movflags','+faststart',o],check=True)
 t=0
