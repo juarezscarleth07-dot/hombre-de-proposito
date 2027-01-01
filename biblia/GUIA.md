@@ -42,4 +42,12 @@ Vertical 1080x1920, de 30 a 50 segundos, con las escenas ya dibujadas. Ejemplo c
 1. `X/short/guion.txt`: 8 a 10 lineas. Primera frase: pregunta o dato que descoloque, de 8 palabras como mucho. Contar lo mas intrigante SIN revelar el final. La ultima linea manda al video: "La historia completa, está en el canal."
 2. `X/short/mapa.json`: titulo en 2 lineas cortas y, por cada linea del guion, [escena del video largo, dx, zoom]. Elegir escenas que pegen con la frase y con las mismas frases (`|`) o mas que la linea del Short. dx mueve el encuadre para no cortar caras. No usar escenas con texto ancho.
 3. `X/short/sonido.txt` como en el video largo. `python3 voz.py X/short .95`; `python3 short.py X s` y MIRAR `X/short/hoja.jpg`; `python3 short.py X v nombre_short` -> `salida/nombre_short.mp4`.
-4. Comprobar la voz: `python3 asr.py X/short X/short/mezcla.wav`. Publicarlo con `bash publicar.sh salida/nombre_short.mp4 salida/nombre.jpg`, DESPUES de haber subido el video largo (el script reemplaza los archivos anteriores).
+4. Comprobar la voz: `python3 asr.py X/short X/short/mezcla.wav`.
+5. NO subirlo a YouTube: el plan de Windsor.ai solo permite 1 subida al dia y es para el video largo. Enviarlo en el chat con titulo y descripcion para copiar; lo sube el usuario.
+
+## Especial largo del domingo (20 a 30 minutos)
+Varias historias ya hechas, unidas con presentacion, enlaces y cierre NUEVOS, para que sea un video con sentido propio y no una simple repeticion.
+1. Elegir 3 o 4 historias ya publicadas que no hayan salido en otro especial y con un hilo comun claro ("tres hombres que quisieron huir", "cuando el miedo es mas grande que tu"). Anotarlas en `registro.md` como ESPECIAL.
+2. Rehacer cada video si no esta en `salida/`: `python3 voz.py X` y `bash hacer.sh X nombre` (unos 10 min cada uno, en segundo plano).
+3. Crear la carpeta `esp_FECHA_intro` (40 a 60 s: gancho con el hilo comun y que se va a contar), un `esp_FECHA_enlaceN` corto entre historias (10 a 20 s) y `esp_FECHA_cierre` (40 a 60 s: que une las historias, pregunta y suscribete), con guion.txt, escenas.py, sonido.txt y el mismo `hacer.sh`. En `escenas.py` se pueden importar los personajes de las otras carpetas. Toda carpeta que pase por `hacer.sh` necesita `miniatura()`; la del especial es la de la intro.
+4. `python3 unir.py salida/especial.mp4 ...` cortando la despedida de cada historia. Imprime los tiempos para poner capitulos en la descripcion (el primero, 00:00).
