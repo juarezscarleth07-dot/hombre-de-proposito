@@ -1,0 +1,39 @@
+# Guia: "El niño sin luz", serie 3D de 10 capitulos (Facebook y TikTok de Hombre de Proposito)
+Vertical 1080x1920, 30 fps, de 62 a 85 segundos. Muñecos de bloques en 3D, camara siempre en movimiento, un plano nuevo cada 2-4 s, subtitulo de una palabra, voz en primera persona, musica de intriga y sustos.
+El usuario eligio este estilo a partir de un video de otro creador: historia, personajes y aspecto son PROPIOS. No imitar a otros creadores ni juegos o marcas conocidos.
+Son 10 capitulos y SE ACABA: no hay temporada 2.
+
+## Historia
+Mundo: una ciudad de torres donde todos nacen con una luz en el pecho y valen segun cuanto brillan. Arriba viven los que brillan; abajo, los apagados, que limpian sus cristales. Aurea, la guardiana, da energia a la ciudad desde la torre mas alta.
+El niño (narrador, sin nombre hasta el final; se puede llamar "apagado" o "chico") nacio con cero de luz. Su abuelo le decia: "Tu no estas apagado. Estas guardando."
+Cap 1 (hecho, `cap01/guion.txt`): Aurea se apaga, se va la luz de la ciudad, algo enorme con ojos blancos y cuernos sube de la oscuridad, Aurea cae de rodillas y susurra "te ha encontrado"; al niño se le enciende una luz CELESTE en el pecho.
+Plan (se pueden mejorar los detalles, no el rumbo):
+2. Te ha encontrado: la criatura no lo ataca, se arrodilla ante el. Final: la criatura dice una palabra, la misma que le decia su abuelo: "guardando".
+3. El secreto del abuelo: el abuelo ya conocia a la criatura. Final: bajo su chaleco hay una lampara rota, igual que la del niño.
+4. La mentira de Aurea: la luz de la ciudad no es de ella: se la quitan a los recien nacidos pobres. Final: la luz que le quitaron al niño es la que alimentaba la torre.
+5. La ciudad de abajo: hay mas niños apagados, escondidos; la criatura los cuida. Final: uno de ellos lleva su misma bufanda roja.
+6. El primer poder: aprende a encender a otros, pero pierde el control. Final: apaga sin querer a un amigo.
+7. El traidor: alguien cercano lo entrega (con un motivo humano). Final: se ve quien es.
+8. La noche mas larga: Aurea va a por el y quiere su luz. Final: el abuelo se pone en medio.
+9. El sacrificio del abuelo: le entrega la ultima luz que guardaba. Triste, tierno, sin violencia grafica: su lampara se apaga y sonrie. Final: el pecho del niño brilla en dorado y celeste.
+10. La ultima luz: el niño vence repartiendo la luz, no quedandosela; todos se encienden por igual y Aurea tambien recibe un poco. Ultima escena en el tejado donde se sentaba con su abuelo: se entiende "no estas apagado, estas guardando". Final CERRADO: sin "parte 11", rotulo "FIN" y pregunta para comentar.
+Cada capitulo: gancho de una frase muy corta en los 3 primeros segundos (en plena tension, sin "en el capitulo anterior"; basta una frase que situe a quien llega nuevo), una revelacion, un susto y un final con intriga. Del 2 al 9 la ultima frase es del tipo "¿Quieres la parte tres?" con rotulo PARTE N.
+Apto para todos: sin sangre, armas reales ni muertes explicitas; sin autolesiones; el acoso nunca se presenta como algo gracioso o bueno.
+
+## Pasos
+1. `bash preparar.sh`
+2. Leer `registro.md` (que capitulo toca y que se conto), los `guion.txt` de TODOS los capitulos hechos, y `motor.js`, `fin.js`, `cap01/escenas.js` y `cap01/sonido.py` enteros.
+3. `mkdir capNN`; `capNN/guion.txt`: una linea = un plano, ` | ` separa frases. 18 a 22 planos, 130 a 165 palabras, frases cortas, con tildes y signos, numeros con letras.
+4. `python3 voz.py capNN` y `python3 asr.py capNN/a/*.wav`; reescribir lo que se entienda mal.
+5. `capNN/ajustes.json` (pausa al final de cada plano, palabras con color, rotulo final; modelo en cap01) y `python3 tiempos.py capNN`: debe durar MAS de 62 s y menos de 85.
+6. `capNN/escenas.js`: `B[0]..B[n]`, uno por plano. Cada uno monta la escena y devuelve `(t,d,P)=>{...; C(camara xyz, mirar xyz, fov, giro); return s}`; t = segundos del plano, d = duracion, P[i] = inicio de la frase i. El dibujo cambia cuando cambia la frase.
+   Motor: `per({...})` personajes (NINO, ABU, AUR y `gente(r)`), metodos anda, resp, cara('ojos-boca-cejas'), luz, vuela, sienta, rodilla; partes en `.J` (cab cabeza, tor tronco, bd/bi brazos, cd/ci antebrazos, pd/pi piernas).
+   ojos: nor sus med aba arr izq der cer ris; boca: rec son tri o car hab die; cejas: rec enf tri. Girar brazo hacia delante: rotation.x negativo.
+   Fondos: esc, sol, pt, suelo, torres, estre, motas, haz, glow, letrero, calle(1|0), azotea, abismo, tentac+mueveT, sombraOjos (ojos de la criatura). La criatura completa esta en B[18] del cap 1: pasarla a una funcion del motor y usarla siempre igual.
+   Desde el cap 2 el niño lleva luz celeste '#8ff0ff'. Hacer decorados nuevos en cada capitulo y guardar en `motor.js` lo que sirva para otros.
+   Luces de punto: intensidad 10-26 cerca de un personaje; mas, lo quema en blanco. En escenas oscuras las caras tienen que verse.
+7. `capNN/sonido.py`: ambientes, efectos y musica (modelo en cap01): nana de caja de musica, pulso de cuerdas, silencios antes de los sustos, susto(), braam(), sube(). La voz manda: ningun golpe fuerte encima de una palabra, y menos en la ultima frase.
+8. `bash armar.sh capNN` y `node r.mjs capNN s` -> MIRAR `capNN/hoja.jpg` y corregir: caras cortadas o tapadas, quemadas, oscuras, cosas flotando. Repetir hasta que quede bien. `node r.mjs capNN s 4,7` prueba solo esos planos.
+9. `bash hacer.sh capNN el_nino_sin_luz_parte_N` (unos 8 min; si dice FALTAN PLANOS, repetir). Mirar `capNN/fin.jpg` y `python3 asr.py salida/....mp4`. Para rehacer un plano: borrar su `capNN/sNN.mp4`. Volumen entre -14 y -16.5 LUFS.
+10. `bash publicar.sh salida/....mp4` -> usar la URL tras URL_OK.
+Subtitulo al 69 % de la altura: nada importante ahi. Rotulo final al 16 %.
