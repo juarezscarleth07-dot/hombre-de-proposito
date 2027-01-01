@@ -225,6 +225,7 @@ def per(x,y,k=1,f=1,t=0,pose='stand',robe=hx('4E7FB5'),sash=GOLD,stripe=None,cap
       face(eyes,mouth,look,t,brow,f*.8,hair or bcol or K,old,beard,bcol,sk)
       if head in('pano','capucha'): q=hcol or BEIGE; blob([(-74,8),(-76,-40),(-46,-86),(0,-98),(46,-86),(76,-40),(74,8),(56,-34),(0,-50),(-56,-34)],q); (line([(-68,-42),(0,-62),(68,-42)],12,sash or BROWN) if head=='pano' else None)
       if head=='corona': poly([(-60,-46),(-70,-108),(-36,-80),(0,-124),(36,-80),(70,-108),(60,-46)],GOLD); rr(-63,-58,126,22,6,hx('D9921E'),6); [ell(q,-47,7,7,g,4) for q,g in((-36,RED),(0,hx('3E8EC9')),(36,RED))]
+      if head=='cinta': line([(-68,-26),(-36,-48),(0,-54),(36,-48),(68,-26)],20); line([(-68,-26),(-36,-48),(0,-54),(36,-48),(68,-26)],10,hcol or RED); (line([(-f*66,-24),(-f*92,-4),(-f*88,26)],14),line([(-f*66,-24),(-f*92,-4),(-f*88,26)],6,hcol or RED)) if abs(f)>.5 else None
       if head=='turbante': q=hcol or hx('F0E6D0'); ell(0,-62,78,42,q); line([(-70,-52),(0,-86),(66,-72)],5,dk(q,.75)); line([(-60,-40),(10,-58),(72,-50)],5,dk(q,.75)); ell(0,-62,12,14,RED,5)
       if head=='casco': blob([(-70,-22),(-64,-76),(0,-122),(64,-76),(70,-22),(0,-40)],hx('B9A06A')); line([(0,-118),(0,-46)],6)
     if item:
@@ -435,3 +436,86 @@ def mapa(t=0):
   blob([(60,700),(60,520),(330,590),(520,600),(600,500),(700,400),(800,360),(900,420),(1000,500),(1090,420),(1160,470),(1290,480),(1320,560),(1300,690),(1180,740),(1000,720),(860,770),(740,690),(560,670),(380,650),(240,680)],hx('7DB9CF'),8)
   blob([(800,345),(850,380),(930,480),(975,525),(945,545),(900,490),(820,410)],hx('EBD5A2'),6); ell(890,580,40,20,hx('EBD5A2'),6); ell(725,500,18,34,hx('EBD5A2'),5); ell(1130,545,34,11,hx('EBD5A2'),5); ell(1240,540,32,13,hx('EBD5A2'),5)
   [line([(a,b),(a+26,b-10),(a+52,b)],5,(1,1,1,.7)) for a,b in((640,600),(1040,620),(1160,660),(820,640),(440,620))]; [poly([(a-34,b),(a,b-50),(a+34,b)],hx('C9A66B'),6) for a,b in((1420,330),(1480,350),(700,300),(560,420),(1120,350))]; line([(1500,300),(1540,420),(1600,560),(1700,680)],10,hx('7DB9CF')); c.restore()
+
+# ---------- CAMPAMENTO, CUERNO, LAGAR, VELLON (Gedeon)
+_CA={}
+def capa(key,fn,dx=0,dy=0,a=1.):
+  "dibuja fn() UNA vez en una capa guardada y la pega (para multitudes grandes). Dentro de fn solo funciones de lib, sin glow/beam"
+  global c
+  if key not in _CA:
+    s=cairo.ImageSurface(cairo.FORMAT_ARGB32,W+400,H+200); old=c; c=cairo.Context(s); c.translate(200,100)
+    try: fn()
+    finally: c=old
+    _CA[key]=s
+  c.set_source_surface(_CA[key],dx-200,dy-100); c.paint_with_alpha(a); c.new_path()
+class Hoyo:
+  "with Hoyo(x,y,a,b): recorta a quien esta dentro de un hoyo eliptico (se ve solo lo que asoma por encima del borde delantero)"
+  def __init__(s,*a): s.a=a
+  def __enter__(s): x,y,a,b=s.a; c.save(); c.new_path(); c.move_to(x+a,y); [c.line_to(x+a*cos(i*pi/24),y+b*sin(i*pi/24)) for i in range(25)]; c.line_to(x-a,-400); c.line_to(x+a,-400); c.close_path(); c.clip()
+  def __exit__(s,*a): c.restore()
+def lagar(x,y,a,b,col=hx('B9A48A')):
+  "lagar: hoyo de piedra en el suelo. Dibujarlo antes de la persona y usar Hoyo(x,y,a,b)"
+  ell(x,y,a+56,b+40,col,9); [ell(x+(a+28)*cos(i*pi/9),y+(b+20)*sin(i*pi/9),42,22,mix(col,WHT,.12 if i%2 else .28),5) for i in range(18)]; ell(x,y,a,b,hx('3A2A26'),8); ell(x,y+b*.22,a*.86,b*.66,hx('4E3A32'),0)
+def horn(f=1,k=1,x=0,y=0,r=0):
+  "cuerno de carnero; boquilla en (-65,14)*f"
+  with T(x,y,k*f,k,r=r*f):
+    blob([(-66,8),(-20,6),(28,-18),(58,-62),(84,-104),(118,-96),(96,-36),(54,16),(0,34),(-66,22)],hx('D9BE8C'),7); ell(102,-102,22,11,hx('5A4030'),6,.35); [line([(a,b),(a+14,b+22)],5,hx('A98A58')) for a,b in((-16,8),(14,-4),(44,-32))]; line([(-58,10),(-58,22)],9,hx('8A6A45'))
+def sword(x,y,k=1,r=0):
+  with T(x,y,k,r=r): poly([(-13,0),(-15,-210),(0,-250),(15,-210),(13,0)],hx('CDD3DB')); line([(0,-14),(0,-205)],4,hx('8E96A3')); rr(-46,-6,92,20,8,GOLD); rr(-11,14,22,62,8,BROWN); ell(0,84,16,16,GOLD)
+def sheaf(x,y,k=1,r=0):
+  "gavilla de trigo"
+  with T(x,y,k,r=r):
+    for i in range(9): q=(i-4)*.11; line([(0,0),(210*sin(q),-210*cos(q))],12); line([(0,0),(210*sin(q),-210*cos(q))],6,hx('DDAE45')); ell(222*sin(q),-222*cos(q),12,32,hx('F0C860'),5,q)
+    poly([(-30,10),(-52,70),(52,70),(30,10)],hx('DDAE45')); rr(-34,-16,68,30,10,hx('A9652E'))
+def wheat(y,n=60,h=150,seed=1,col=hx('E2B44C'),x0=-20,x1=W+20,t=0):
+  R=random.Random(seed)
+  for i in range(n):
+    x=x0+(x1-x0)*i/n+R.uniform(-8,8); g=h*R.uniform(.8,1.15); q=.10*sin(t*1.6+x/160)+R.uniform(-.06,.06); X,Y=x+g*sin(q),y-g*cos(q); line([(x,y),(X,Y)],6,dk(col,.72)); ell(X,Y,9,25,col,4,q)
+def fleece(x,y,k=1,wet=0.,t=0):
+  "vellon de lana; wet 0..1"
+  with T(x,y,k):
+    W_=mix(hx('F7F1E2'),hx('BFD5E6'),wet*.8); Q=[(168*cos(i*pi/8),54*sin(i*pi/8),40+6*(i%3)) for i in range(16)]
+    [ell(x,y,r,r*.8,K,14) for x,y,r in Q]; [ell(x,y,r,r*.8,W_,0) for x,y,r in Q]; ell(0,0,175,62,W_,0); [line([(a-18,b),(a-4,b-13),(a+12,b-2),(a+2,b+9)],5,mix(hx('D9CDB4'),hx('8FB0CB'),wet)) for a,b in((-110,-6),(-50,-30),(-40,22),(20,-6),(70,-34),(92,20),(135,-4))]
+    if wet>0: [drop(a,b,.5*wet) for a,b in((-130,-30),(-78,4),(-8,-36),(44,26),(112,-10),(-20,46))]
+def drop(x,y,k=1): 
+  if k>0:
+    with T(x,y,k): blob([(0,-34),(20,2),(14,22),(0,28),(-14,22),(-20,2)],hx('6FC3EC'),6); ell(-6,8,4,8,WHT,0)
+def bowl(x,y,k=1,q=0.):
+  "tazon de barro; q=lleno 0..1"
+  with T(x,y,k): ell(0,-90,120,30,hx('7A4228'),8); (ell(0,-90+20*(1-q),(90+22*q),8+17*q,hx('6FC3EC'),4) if q>.03 else None); c.new_path(); c.save(); c.scale(120,30); c.restore(); path([(-120,-90),(-100,-30),(-46,4),(46,4),(100,-30),(120,-90)]); c.curve_to(110,-52,-110,-52,-120,-90); c.close_path(); fs(hx('C4734A'),8); line([(-96,-44),(0,-24),(96,-44)],7,hx('F0DDB0'))
+def bread(x,y,r=90,rot=0):
+  with T(x,y,1,r=rot): ell(0,0,r,r*.94,hx('B9783A'),9); ell(-r*.1,-r*.12,r*.78,r*.7,hx('D49A52'),0); [line([(-r*.5,q*r),(0,q*r-r*.1),(r*.5,q*r)],8,hx('8A5226')) for q in(-.3,.05,.4)]
+def altar(x,y,k=1,fall=0.,pole=True,col=hx('A79C92')):
+  "altar de piedras con poste de madera; fall 0..1 lo derriba"
+  R=random.Random(5)
+  with T(x,y,k):
+    if pole:
+      with T(190,0,1,r=1.35*ease(fall*1.2)): limb([(0,0),(0,-430)],34,hx('7A5230')); [line([(-16,-q),(16,-q-16)],6,hx('4E321C')) for q in(90,190,290,390)]
+    for j in range(4):
+      for i in range(4 if j<3 else 5):
+        n=4 if j<3 else 5; w=76 if j<3 else 72; X=(i-(n-1)/2)*w; Y=-38-j*70; u=ease(fall*1.5-.12*(3-j)); dx=R.uniform(-170,170)*u*(.4+.3*j); dy=(-Y-R.uniform(20,60))*u
+        with T(X+dx,Y+dy,1,r=R.uniform(-1.6,1.6)*u): rr(-w/2,-34,w,68,12,mix(col,WHT,R.uniform(0,.22)),7)
+def ox(x,y,k=1,f=1,t=0,col=hx('9A6238')):
+  with T(x,y,k*f,k):
+    line([(-150,-170),(-185,-110),(-178,-60)],14); [limb([(q,-90),(q,-12)],26,dk(col,.85 if i%2 else 1)) for i,q in enumerate((-115,-80,70,105))]; blob([(-160,-180),(-60,-205),(80,-215),(145,-170),(130,-90),(0,-66),(-140,-84)],col)
+    line([(140,-235),(128,-275),(160,-300)],22); line([(140,-235),(128,-275),(160,-300)],11,hx('F0E6D0')); blob([(118,-226),(180,-244),(224,-196),(246,-140),(212,-112),(168,-130),(122,-166)],col); ell(222,-136,30,24,hx('E0B890'),6); ell(184,-196,7,9,K,0); line([(200,-238),(214,-278),(190,-304)],22); line([(200,-238),(214,-278),(190,-304)],11,hx('F0E6D0'))
+def donkey(x,y,k=1,f=1,t=0,col=hx('8C8588')):
+  with T(x,y,k*f,k):
+    line([(-120,-170),(-150,-110)],12); [limb([(q,-90),(q,-10)],20,dk(col,.85 if i%2 else 1)) for i,q in enumerate((-95,-65,60,90))]; blob([(-130,-175),(-20,-180),(100,-190),(120,-120),(40,-88),(-115,-92)],col); limb([(92,-160),(150,-250)],46,col)
+    for q in(0,1): blob([(128+q*30,-290),(118+q*34,-380),(144+q*34,-370),(156+q*22,-290)],col,6)
+    blob([(112,-282),(170,-306),(226,-250),(250,-206),(216,-190),(150,-226)],col); ell(226,-208,24,18,hx('E6DDD6'),5); ell(178,-262,7,9,K,0)
+def tents(key,t=0,rows=6,y0=610,dy=46,night=True,seed=4,fires=12,a=1.,x0=-60,x1=W+60):
+  "campamento enorme visto desde arriba (capa guardada) con hogueras que tiemblan"
+  cols=[hx(q) for q in('5A3A78','7A2F3A','3A4A86','8A5A34','6A3A5A')]
+  def dib():
+    R=random.Random(seed)
+    for j in range(rows):
+      k=.13+.045*j; n=int(26-j*2.2)
+      for i in range(n): x=x0+(x1-x0)*(i+.5*(j%2))/n+R.uniform(-12,12); tent(x,y0+j*dy+R.uniform(-7,7),k*R.uniform(.9,1.1),mix(R.choice(cols),hx('101638'),.35 if night else 0))
+  capa(key,dib,a=a); R=random.Random(seed+1)
+  if night: [glow(x,y,70+8*sin(t*9+i),(1,.6,.25),.75*a) or ell(x,y,5,8,hx('FFD36A'),0) for i,(x,y) in enumerate((R.uniform(x0,x1),y0+R.uniform(0,rows*dy)) for _ in range(fires))]
+def shards(x,y,u,k=1,col=hx('B9683E'),seed=1):
+  "cantaro que se rompe: u=segundos desde el golpe"
+  R=random.Random(seed)
+  if 0<u<1.6:
+    for i in range(12): a=R.uniform(-pi,pi); v=R.uniform(160,460)*k; X=x+cos(a)*v*u; Y=min(y+260*k,y+sin(a)*v*u+700*k*u*u); poly([(X+R.uniform(18,38)*k*cos(a+j*2.1+u*4),Y+R.uniform(18,38)*k*sin(a+j*2.1+u*4)) for j in range(3)],mix(col,WHT,R.uniform(0,.25)),6)
