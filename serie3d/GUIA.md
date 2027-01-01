@@ -1,7 +1,5 @@
 # Guia: "El niño sin luz", serie 3D de 10 capitulos (Facebook y TikTok de Hombre de Proposito)
-Vertical 1080x1920, 30 fps, de 62 a 85 segundos. Muñecos de bloques en 3D, camara siempre en movimiento, un plano nuevo cada 2-4 s, subtitulo de una palabra, voz en primera persona, sustos y efectos, SIN musica.
-**SIN MUSICA DE FONDO (el usuario lo pidio el 1-1-2027: con musica no se oia bien la voz).** Solo voz, ambientes flojos y efectos sueltos. Nada de melodias, acordes, coros, pulsos ritmicos ni cuerdas, tampoco a volumen bajo. Esto manda sobre cualquier otra linea.
-
+Vertical 1080x1920, 30 fps, de 62 a 85 segundos. Muñecos de bloques en 3D, camara siempre en movimiento, un plano nuevo cada 2-4 s, subtitulo de una palabra, voz en primera persona, musica de intriga y sustos.
 El usuario eligio este estilo a partir de un video de otro creador: historia, personajes y aspecto son PROPIOS. No imitar a otros creadores ni juegos o marcas conocidos.
 Son 10 capitulos y SE ACABA: no hay temporada 2.
 
@@ -34,7 +32,7 @@ Apto para todos: sin sangre, armas reales ni muertes explicitas; sin autolesione
    Fondos: esc, sol, pt, suelo, torres, estre, motas, haz, glow, letrero, calle(1|0), azotea, abismo, tentac+mueveT, sombraOjos (ojos de la criatura). La criatura completa esta en B[18] del cap 1: pasarla a una funcion del motor y usarla siempre igual.
    Desde el cap 2 el niño lleva luz celeste '#8ff0ff'. Hacer decorados nuevos en cada capitulo y guardar en `motor.js` lo que sirva para otros.
    Luces de punto: intensidad 10-26 cerca de un personaje; mas, lo quema en blanco. En escenas oscuras las caras tienen que verse.
-7. `capNN/sonido.py`: solo ambientes A() y efectos E(): la intriga se hace con silencios antes de los sustos, susto(), braam(), sube(), reloj(), latidos y ambiente. Sin musica: las notas de caja, stac y cuer puestas con P_() ya no suenan (en cap01 quedan de antes; no copiarlas). La voz manda: ningun golpe fuerte encima de una palabra, y menos en la ultima frase.
+7. `capNN/sonido.py`: ambientes, efectos y musica (modelo en cap01): nana de caja de musica, pulso de cuerdas, silencios antes de los sustos, susto(), braam(), sube(). La voz manda: ningun golpe fuerte encima de una palabra, y menos en la ultima frase.
 8. `bash armar.sh capNN` y `node r.mjs capNN s` -> MIRAR `capNN/hoja.jpg` y corregir: caras cortadas o tapadas, quemadas, oscuras, cosas flotando. Repetir hasta que quede bien. `node r.mjs capNN s 4,7` prueba solo esos planos.
 9. `bash hacer.sh capNN el_nino_sin_luz_parte_N` (unos 8 min; si dice FALTAN PLANOS, repetir). Mirar `capNN/fin.jpg` y `python3 asr.py salida/....mp4`. Para rehacer un plano: borrar su `capNN/sNN.mp4`. Volumen entre -14 y -16.5 LUFS.
 10. `bash publicar.sh salida/....mp4` -> usar la URL tras URL_OK.
