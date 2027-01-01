@@ -84,10 +84,16 @@ def risa():
 def apagon(): t=tt(1.6); return np.sin(TAU*np.cumsum(420*np.exp(-t*2.2)+30)/SR)*np.exp(-t*1.4)*.9+lpf(nz(len(t)),300)*np.exp(-t*4)
 def encend(): t=tt(2.2); return np.sin(TAU*np.cumsum(60+900*(t/2.2)**2)/SR)*(t/2.2)**2*.5+bp(nz(len(t)),500,7000)*(t/2.2)**3*.7
 ir=nz(int(1.4*SR))*np.exp(-tt(1.4)*4); ir/=np.sqrt((ir**2).sum())
-mu=np.zeros(N); T0=lambda e,q=0: Z[e]['t0']+q
+mu=np.zeros(N)
+# SIN MUSICA (lo pidio el usuario el 1-1-2027: tapaba la voz). Lo que entra por P_ no suena, salvo susto, braam, sube y reloj, que son efectos. No volver a activarla si el no lo pide.
+class Ef(np.ndarray): pass
+def efecto(f): return lambda *a,**k: np.asarray(f(*a,**k)).view(Ef)
+coro=lambda: np.zeros(SR)  # acorde cantado: cuenta como musica
+T0=lambda e,q=0: Z[e]['t0']+q
 def P_(t0,x,g):
-  i=int(t0*SR); x=x[:max(0,N-i)]
-  if i>=0 and len(x): mu[i:i+len(x)]+=x*g
+  if not isinstance(x,Ef): return
+  i=int(t0*SR); x=np.asarray(x)[:max(0,N-i)]
+  if i>=0 and len(x): fx[i:i+len(x)]+=x*g
 hz=lambda m:440*2**((m-69)/12)
 def caja(m,d=1.6): u=tt(d); f=hz(m)*(1+.0025*np.sin(TAU*4.5*u)); return (np.sin(TAU*f*u)+.45*np.sin(TAU*f*3.01*u)*np.exp(-u*6)+.2*np.sin(TAU*f*5.4*u)*np.exp(-u*12))*np.exp(-u*3.2)
 def saw(f,u,n=9): return sum(np.sin(TAU*f*k*u+k)/k for k in range(1,n+1) if f*k<9000)
@@ -107,10 +113,10 @@ def susto(d=1.5):
 def sube(d): u=tt(d); q=u/d; return (bp(nz(len(u)),700,6500)*q**3*.8+np.sin(TAU*np.cumsum(180*2**(q*2.4))/SR)*q**2*.45)
 def reloj(): u=tt(.08); return bp(nz(len(u)),1800,6000)*np.exp(-u*70)*1.6
 
+susto,braam,sube,reloj=map(efecto,(susto,braam,sube,reloj))
 exec(open(K+'/sonido.py').read())
 t=np.arange(N)/SR; fx=fx+.25*fftconvolve(fx,ir)[:N]; fade=np.minimum(1,np.minimum(t/.1,(N/SR-t)/.5))
-mu=mu+.35*fftconvolve(mu,ir)[:N]
 
 e=lpf(np.abs(v),3); duck=1-.68*np.clip(e/.09,0,1); fade=np.minimum(1,np.minimum(t/.1,(N/SR-t)/.5))
-md=1-.5*np.clip(e/.09,0,1); bed=(amb*.03+mu*.17*md+fx*.12*duck)*fade; sf.write(K+'/_v.wav',v,SR); sf.write(K+'/_b2.wav',bed,SR); r=lambda x:20*np.log10(np.sqrt((x**2).mean())); print('voz',r(v),'musica',r(mu*.17*md),'fx',r(fx*.12*duck),'pico',np.abs(bed).max())
-subprocess.run('ffmpeg -v error -y -i _v.wav -i _b2.wav -filter_complex "[0]highpass=f=65,equalizer=f=150:t=q:w=1:g=2.5,equalizer=f=3600:t=q:w=1:g=2.5,acompressor=threshold=0.12:ratio=2.8:attack=7:release=110:makeup=2,aecho=0.9:0.9:34:0.04[v];[v][1]amix=2:normalize=0,acompressor=threshold=0.2:ratio=3:attack=4:release=90:makeup=1.6,loudnorm=I=-14:TP=-1.5:LRA=7,aresample=48000,aformat=channel_layouts=stereo" mezcla.wav',shell=True,check=True,cwd=K); print('ok')
+bed=(amb*.03+fx*.12*duck)*fade; sf.write(K+'/_v.wav',v,SR); sf.write(K+'/_b2.wav',bed,SR); r=lambda x:20*np.log10(np.sqrt((x**2).mean())); print('voz',r(v),'fx',r(fx*.12*duck),'pico',np.abs(bed).max())
+subprocess.run('ffmpeg -v error -y -i _v.wav -i _b2.wav -filter_complex "[0]highpass=f=65,equalizer=f=150:t=q:w=1:g=2.5,equalizer=f=3600:t=q:w=1:g=2.5,acompressor=threshold=0.12:ratio=2.8:attack=7:release=110:makeup=2,aecho=0.9:0.9:34:0.04[v];[v][1]amix=2:normalize=0,acompressor=threshold=0.2:ratio=3:attack=4:release=90:makeup=1.6,loudnorm=I=-14:TP=-1.5:LRA=7,volume=1.8dB,alimiter=limit=0.84:level=false,aresample=48000,aformat=channel_layouts=stereo" mezcla.wav',shell=True,check=True,cwd=K); print('ok')
