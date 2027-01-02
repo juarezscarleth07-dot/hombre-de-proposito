@@ -8,4 +8,4 @@ for i,ph in enumerate(L):
     for q,m in zip(w,n): e=s+d*m/sum(n);C.append([s,e,q.strip(',.:;'),J['clave'].get(re.sub(r'\W','',q.lower())),q]);s=e
     t+=d+.18
   T=round((t+J['cola'].get(str(i),.38))*30)/30;S.append(dict(t0=t0,d=T-t0,P=P+[1e9]))
-json.dump(dict(S=S,C=C,V=V,T=T,rotulo=J.get('rotulo'),entrada=J.get('entrada',.4)),open(K+'/meta.json','w'),ensure_ascii=False);print('total',round(T,1),'s');[print(i,'inicio',round(q['t0'],2),'dura',round(q['d'],2),'frases',[round(x,2) for x in q['P'][:-1]]) for i,q in enumerate(S)]
+json.dump(dict(S=S,C=C,V=V,T=T,rotulo=J.get('rotulo'),rotulo0=J.get('rotulo0'),entrada=J.get('entrada',.4)),open(K+'/meta.json','w'),ensure_ascii=False);print('total',round(T,1),'s');[print(i,'inicio',round(q['t0'],2),'dura',round(q['d'],2),'frases',[round(x,2) for x in q['P'][:-1]]) for i,q in enumerate(S)]
